@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unique Burger Builder</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #ffecd2, #fcb69f);
+      margin: 0;
+      padding: 0;
+    }
+    .wrapper {
+      max-width: 750px;
+      margin: 40px auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .card {
+      background: #fff;
+      padding: 25px;
+      border-radius: 18px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+      transition: transform 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #444;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: 600;
+      color: #333;
+    }
+    select, input[type="checkbox"], input[type="radio"] {
+      margin-top: 5px;
+      cursor: pointer;
+    }
+    .section {
+      margin-bottom: 15px;
+    }
+    .summary {
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    .summary strong {
+      color: #e65100;
+    }
+    .emoji {
+      font-size: 22px;
+      margin-right: 6px;
+    }
+    .burger-img {
+      display: block;
+      margin: 20px auto 0 auto;
+      max-width: 180px;
+      border-radius: 12px;
+    }
+    .book-btn {
+      display: block;
+      width: 100%;
+      margin: 22px 0 0 0;
+      background: #ff9800;
+      border: none;
+      color: #fff;
+      font-size: 19px;
+      font-weight: 600;
+      padding: 14px 0;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .book-btn:hover {
+      background: #fb8c00;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <!-- Left Side: Builder -->
+    <div class="card">
+      <h2>🍔 Build Your Burger</h2>
+      <div class="section">
+        <label for="size">Burger Size:</label>
+        <select id="size">
+          <option value="Regular">Regular</option>
+          <option value="Large">Large</option>
+          <option value="King Size">King Size</option>
+        </select>
+      </div>
+      <div class="section">
+        <label>Fillings:</label>
+        <input type="checkbox" value="Cheese"> Cheese<br>
+        <input type="checkbox" value="Lettuce"> Lettuce<br>
+        <input type="checkbox" value="Tomato"> Tomato<br>
+        <input type="checkbox" value="Onion"> Onion<br>
+        <input type="checkbox" value="Bacon"> Bacon<br>
+      </div>
+      <div class="section">
+        <label>Add-ons:</label>
+        <input type="checkbox" value="Extra Patty"> Extra Patty<br>
+        <input type="checkbox" value="French Fries"> French Fries<br>
+        <input type="checkbox" value="Soft Drink"> Soft Drink<br>
+      </div>
+      <div class="section">
+        <label>Delivery Preference:</label>
+        <input type="radio" name="delivery" value="Takeaway"> Takeaway<br>
+        <input type="radio" name="delivery" value="Home Delivery"> Home Delivery<br>
+      </div>
+      <button class="book-btn" onclick="bookBurger()">Book Burger</button>
+    </div>
+    <!-- Right Side: Summary -->
+    <div class="card">
+      <h2>📦 Your Booking</h2>
+      <div class="summary" id="summary">
+        <strong>No burger booked yet.</strong><br>
+        Start selecting options ➡️
+      </div>
+      <img src="" id="burgerImg" class="burger-img" style="display:none;" alt="Your Burger">
+    </div>
+  </div>
+  <script>
+    // Burger Model
+    class Burger {
+      constructor() {
+        this.size = "";
+        this.fillings = [];
+        this.addons = [];
+        this.delivery = "";
+      }
+    }
+    class BurgerBuilder {
+      constructor() {
+        this.burger = new Burger();
+      }
+      setSize(size) {
+        this.burger.size = size;
+        return this;
+      }
+      addFillings(fillings) {
+        this.burger.fillings = fillings;
+        return this;
+      }
+      addAddons(addons) {
+        this.burger.addons = addons;
+        return this;
+      }
+      setDelivery(delivery) {
+        this.burger.delivery = delivery;
+        return this;
+      }
+      build() {
+        return this.burger;
+      }
+    }
+
+    function collectBurgerOptions() {
+      const size = document.getElementById("size").value;
+      const fillings = Array.from(document.querySelectorAll('input[type="checkbox"]'))
+        .filter(cb => ["Cheese", "Lettuce", "Tomato", "Onion", "Bacon"].includes(cb.value) && cb.checked)
+        .map(cb => cb.value);
+      const addons = Array.from(document.querySelectorAll('input[type="checkbox"]'))
+        .filter(cb => ["Extra Patty", "French Fries", "Soft Drink"].includes(cb.value) && cb.checked)
+        .map(cb => cb.value);
+      const deliveryChecked = document.querySelector('input[name="delivery"]:checked');
+      const delivery = deliveryChecked ? deliveryChecked.value : "";
+      return { size, fillings, addons, delivery };
+    }
+
+    function bookBurger() {
+      const { size, fillings, addons, delivery } = collectBurgerOptions();
+
+      // Simple validation: All sections must be selected
+      if (!size || fillings.length === 0 || !delivery) {
+        alert("Please select at least a size, one filling, and a delivery preference.");
+        return;
+      }
+      // Build burger object using builder
+      const burger = new BurgerBuilder()
+        .setSize(size)
+        .addFillings(fillings)
+        .addAddons(addons)
+        .setDelivery(delivery)
+        .build();
+
+      // Update summary with result (and burger image)
+      document.getElementById("summary").innerHTML =
+        `<span class="emoji">✅</span><strong>Burger Booked:</strong><br>
+         <span class="emoji">🍔</span> Size: ${burger.size}<br>
+         <span class="emoji">🥗</span> Fillings: ${burger.fillings.length ? burger.fillings.join(", ") : "None"}<br>
+         <span class="emoji">➕</span> Add-ons: ${burger.addons.length ? burger.addons.join(", ") : "None"}<br>
+         <span class="emoji">🚚</span> Delivery: ${burger.delivery}`;
+
+      // Show a burger image
+      const imgUrl = "https://cdn.pixabay.com/photo/2014/10/23/18/05/burger-500054_1280.jpg";
+      const burgerImg = document.getElementById("burgerImg");
+      burgerImg.src = imgUrl;
+      burgerImg.style.display = "block";
+
+      // Show booked popup message
+      setTimeout(() => {
+        alert("Your burger is booked! Thank you 😊");
+      }, 300);
+
+      // Optional reset (comment out if not desired)
+      //resetForm();
+    }
+
+    // (Optional) Reset the builder after booking
+    function resetForm() {
+      document.getElementById("size").selectedIndex = 0;
+      document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+      document.querySelectorAll('input[name="delivery"]').forEach(rb => rb.checked = false);
+    }
+  </script>
+</body>
+</html>
